@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>☀️ العهد سولار</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#F5C842;--gold2:#FFE566;--orange:#FF7A1A;
+  --dark:#060910;--dark2:#0C1220;--dark3:#111827;
+  --card:#ffffff06;--card2:#ffffff0e;--border:#ffffff11;--border2:#ffffff1c;
+  --green:#3DD68C;--green2:#1fa866;
+  --red:#FF5252;--blue:#4C9BFF;--blue2:#1565c0;
+  --text:#EEF0F8;--muted:#596880;--muted2:#7A8FAD;
+  --shadow:0 10px 40px #00000066;--radius:14px;
+}
+body{font-family:'Cairo',sans-serif;background:var(--dark);min-height:100vh;color:var(--text);direction:rtl;overflow-x:hidden;}
+
+/* ═══ LOGIN ═══ */
+#loginScreen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:var(--dark);overflow:hidden;}
+#loginScreen::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,#FF7A1A12 0%,transparent 70%);}
+#loginScreen::after{content:'☀️';position:absolute;font-size:300px;opacity:.03;top:-60px;left:50%;transform:translateX(-50%);pointer-events:none;}
+.login-box{position:relative;z-index:2;width:100%;max-width:420px;padding:0 18px;}
+.login-logo{text-align:center;margin-bottom:36px;}
+.login-sun{width:70px;height:70px;background:linear-gradient(135deg,var(--orange),var(--gold));border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 0 50px #FF7A1A40;margin-bottom:14px;}
+.login-name{font-family:'Tajawal',sans-serif;font-size:26px;font-weight:900;color:var(--gold);}
+.login-tagline{color:var(--muted2);font-size:12px;margin-top:3px;letter-spacing:.4px;}
+.login-welcome{font-family:'Tajawal',sans-serif;font-size:18px;font-weight:700;color:var(--text);text-align:center;margin-bottom:6px;}
+.login-welcome span{color:var(--gold);}
+.login-sub{color:var(--muted2);font-size:12px;text-align:center;margin-bottom:24px;}
+.login-field{margin-bottom:14px;}
+.login-field label{display:block;color:var(--muted2);font-size:11px;margin-bottom:5px;}
+.login-input{width:100%;background:var(--card2);border:1px solid var(--border2);border-radius:11px;color:var(--text);padding:12px 16px;font-size:13.5px;font-family:'Cairo',sans-serif;outline:none;transition:all .22s;direction:ltr;}
+.login-input:focus{border-color:var(--gold);background:var(--dark3);box-shadow:0 0 0 3px #F5C84215;}
+.login-input.rtl{direction:rtl;}
+.login-btn{width:100%;margin-top:6px;background:linear-gradient(135deg,var(--orange),var(--gold));border:none;border-radius:11px;color:var(--dark);padding:13px;font-size:14px;font-weight:800;font-family:'Tajawal',sans-serif;cursor:pointer;transition:opacity .2s;letter-spacing:.3px;}
+.login-btn:hover{opacity:.88;}
+.login-err{color:var(--red);font-size:11.5px;text-align:center;margin-top:8px;min-height:18px;}
+.login-footer{text-align:center;color:var(--muted);font-size:10px;margin-top:28px;letter-spacing:.3px;}
+
+/* ═══ APP ═══ */
+#appScreen{display:none;}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:200;background:#060910ee;backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:0 14px;height:54px;}
+.logo{display:flex;align-items:center;gap:8px;}
+.logo-sun{width:30px;height:30px;background:linear-gradient(135deg,var(--orange),var(--gold));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 0 14px #FF7A1A40;}
+.logo-title{font-family:'Tajawal',sans-serif;color:var(--gold);font-weight:800;font-size:13.5px;line-height:1.1;}
+.logo-sub{color:var(--muted);font-size:8.5px;letter-spacing:.5px;}
+.nav-mid{margin-right:auto;display:flex;gap:1px;}
+.tab-btn{padding:5px 12px;border-radius:8px;border:none;cursor:pointer;font-size:11px;font-family:'Cairo',sans-serif;transition:all .2s;background:transparent;color:var(--muted2);position:relative;}
+.tab-btn::after{content:'';position:absolute;bottom:0;right:50%;left:50%;height:2px;background:var(--gold);border-radius:2px;transition:all .22s;}
+.tab-btn.active{color:var(--gold);background:#F5C84210;}
+.tab-btn.active::after{right:7px;left:7px;}
+.nav-actions{display:flex;gap:6px;align-items:center;}
+.icon-btn{background:transparent;border:1px solid var(--border2);border-radius:8px;color:var(--muted2);padding:5px 10px;cursor:pointer;font-size:11px;font-family:'Cairo',sans-serif;display:flex;align-items:center;gap:4px;transition:all .2s;}
+.icon-btn:hover{border-color:var(--gold);color:var(--gold);}
+.conn-badge{display:inline-flex;align-items:center;gap:4px;background:#3DD68C10;border:1px solid #3DD68C22;border-radius:20px;padding:3px 9px;font-size:10px;color:#3DD68C;white-space:nowrap;}
+.conn-dot{width:5px;height:5px;border-radius:50%;background:#3DD68C;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.spin{animation:spin .6s linear infinite;}@keyframes spin{to{transform:rotate(360deg)}}
+
+/* PAGES */
+.page{display:none;max-width:1000px;margin:0 auto;padding:18px 13px;}
+.page.active{display:block;animation:fadeUp .26s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:15px;margin-bottom:11px;}
+.card-title{font-family:'Tajawal',sans-serif;color:var(--gold);font-size:13px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.ct-icon{width:24px;height:24px;background:linear-gradient(135deg,#FF7A1A14,#F5C84214);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;}
+
+/* CLIENT */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.form-group{display:flex;flex-direction:column;gap:4px;}
+.form-group label{color:var(--muted2);font-size:10px;}
+.form-input{background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px 11px;font-size:13px;font-family:'Cairo',sans-serif;outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--gold);}
+
+/* PROFIT PANEL */
+.profit-panel{background:linear-gradient(135deg,#110700,#1a0f00);border:1px solid #FF7A1A20;border-radius:var(--radius);padding:13px 15px;margin-bottom:11px;}
+.pp-title{color:var(--orange);font-size:12px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.lock-badge{background:#FF7A1A12;border-radius:6px;padding:2px 8px;font-size:9px;color:var(--orange);border:1px solid #FF7A1A20;}
+.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;}
+.pp-field label{color:#FF7A1A70;font-size:9.5px;display:block;margin-bottom:3px;}
+.pp-input{background:#FF7A1A08;border:1px solid #FF7A1A1c;border-radius:8px;color:var(--text);padding:7px 10px;font-size:13px;font-family:'Cairo',sans-serif;outline:none;width:100%;transition:border-color .2s;}
+.pp-input:focus{border-color:var(--orange);}
+.pp-calc-row{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:6px;}
+.pp-stat{background:#FF7A1A06;border:1px solid #FF7A1A14;border-radius:8px;padding:7px 10px;}
+.pp-stat .lbl{color:#FF7A1A50;font-size:8.5px;}
+.pp-stat .val{color:var(--orange);font-weight:700;font-size:13px;margin-top:2px;}
+.pp-stat .val.profit-c{color:var(--green);}
+.pp-stat .val.loss-c{color:var(--red);}
+
+/* STEPS NAV */
+.steps-nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;margin-bottom:11px;scrollbar-width:none;}
+.steps-nav::-webkit-scrollbar{display:none;}
+.step-pill{padding:5px 12px;border-radius:20px;border:1px solid var(--border);cursor:pointer;font-size:11px;white-space:nowrap;transition:all .18s;background:transparent;color:var(--muted2);font-family:'Cairo',sans-serif;position:relative;}
+.step-pill.active{background:linear-gradient(135deg,var(--orange),var(--gold));color:var(--dark);font-weight:700;border-color:transparent;}
+.step-pill.done{border-color:#3DD68C28;color:#3DD68C;}
+.step-badge{position:absolute;top:-5px;left:-5px;background:var(--green2);border:2px solid var(--dark);border-radius:50%;width:14px;height:14px;font-size:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;}
+
+/* ITEMS */
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:8px;}
+.item-card{border:1.5px solid var(--border);border-radius:11px;padding:12px;cursor:pointer;transition:all .18s;background:var(--card);position:relative;}
+.item-card:hover{border-color:var(--border2);transform:translateY(-1px);}
+.item-card.selected{border-color:var(--gold);background:#F5C84207;}
+.item-check{position:absolute;top:8px;left:8px;background:linear-gradient(135deg,var(--orange),var(--gold));border-radius:50%;width:18px;height:18px;display:none;align-items:center;justify-content:center;color:var(--dark);font-size:9px;font-weight:900;}
+.item-card.selected .item-check{display:flex;}
+.item-emoji{font-size:19px;margin-bottom:6px;}
+.item-name{font-weight:700;font-size:11.5px;color:var(--text);margin-bottom:2px;line-height:1.4;}
+.item-spec{color:var(--muted);font-size:9.5px;margin-bottom:6px;}
+.item-sell-price{color:var(--green);font-weight:700;font-size:14px;}
+.item-unit{color:var(--muted);font-size:9px;margin-top:1px;}
+.qty-row{margin-top:8px;display:flex;align-items:center;gap:5px;border-top:1px solid var(--border);padding-top:8px;}
+.qty-btn{width:23px;height:23px;border-radius:5px;border:1px solid var(--border2);background:var(--card2);color:var(--text);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;}
+.qty-btn:hover{background:var(--gold);color:var(--dark);border-color:var(--gold);}
+.qty-input{background:var(--card2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:3px;font-size:12px;width:38px;text-align:center;outline:none;font-family:'Cairo',sans-serif;}
+.qty-total{color:var(--gold);font-size:10px;font-weight:700;margin-right:auto;}
+
+/* LIVE BAR */
+.live-bar{background:linear-gradient(135deg,var(--dark3),var(--dark2));border:1px solid var(--border2);border-radius:var(--radius);padding:10px 15px;display:flex;flex-wrap:wrap;gap:11px;align-items:center;margin-bottom:11px;position:sticky;top:55px;z-index:100;backdrop-filter:blur(14px);}
+.live-item .lbl{color:var(--muted);font-size:8.5px;margin-bottom:2px;}
+.live-item .val{color:var(--gold);font-size:16px;font-weight:900;font-family:'Tajawal',sans-serif;}
+.live-item .val.sm{font-size:12px;color:var(--green);}
+.live-item .val.pv{font-size:12px;}
+.live-sep{width:1px;height:28px;background:var(--border2);flex-shrink:0;}
+.live-iw{display:flex;flex-direction:column;gap:2px;}
+.live-iw label{color:var(--muted);font-size:8.5px;}
+.live-mini{background:var(--card2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:4px 8px;font-size:12px;width:76px;text-align:center;outline:none;font-family:'Cairo',sans-serif;}
+.live-mini:focus{border-color:var(--gold);}
+
+/* BUTTONS */
+.btn{padding:7px 15px;border-radius:9px;border:1px solid var(--border);cursor:pointer;font-size:11.5px;font-weight:600;font-family:'Cairo',sans-serif;color:var(--text);background:var(--card2);transition:all .18s;display:inline-flex;align-items:center;gap:5px;}
+.btn:disabled{opacity:.3;cursor:not-allowed;}
+.btn:hover:not(:disabled){border-color:var(--border2);background:#ffffff10;}
+.btn-primary{background:linear-gradient(135deg,var(--orange),var(--gold));color:var(--dark);border:none;font-weight:700;}
+.btn-primary:hover{opacity:.88;background:linear-gradient(135deg,var(--orange),var(--gold));}
+.btn-success{background:linear-gradient(135deg,var(--green2),var(--green));color:#fff;border:none;}
+.btn-pdf{background:linear-gradient(135deg,#7f0000,#e53935);color:#fff;border:none;}
+.btn-wa{background:linear-gradient(135deg,#1b5e20,#43a047);color:#fff;border:none;}
+.btn-share{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border:none;}
+.btn-danger{background:linear-gradient(135deg,#7f0000,var(--red));color:#fff;border:none;}
+.nav-row{display:flex;justify-content:space-between;margin-top:12px;flex-wrap:wrap;gap:6px;}
+.action-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+
+/* SUMMARY */
+.summary-hero{background:linear-gradient(135deg,#0a0f1e,#111d36);border:1px solid #F5C84220;border-radius:16px;padding:24px 20px;text-align:center;margin-bottom:11px;position:relative;overflow:hidden;}
+.summary-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:radial-gradient(circle,#F5C84210,transparent 70%);pointer-events:none;}
+.sh-badge{display:inline-block;background:#F5C84212;border:1px solid #F5C84225;border-radius:20px;color:var(--gold2);font-size:9.5px;padding:2px 10px;margin-bottom:10px;}
+.sh-company{font-family:'Tajawal',sans-serif;color:var(--gold);font-size:21px;font-weight:800;margin-bottom:2px;}
+.sh-sub{color:var(--muted);font-size:9.5px;letter-spacing:.5px;}
+.sh-title{color:var(--text);font-size:13.5px;font-weight:700;margin-top:8px;}
+.sh-meta{color:var(--muted);font-size:10.5px;margin-top:3px;}
+.summary-table{width:100%;border-collapse:collapse;font-size:11.5px;}
+.summary-table th{background:#FF7A1A14;color:var(--gold);padding:7px 10px;text-align:right;font-size:10px;font-weight:600;}
+.summary-table td{padding:7px 10px;border-bottom:1px solid var(--border);}
+.summary-table tbody tr:hover td{background:var(--card2);}
+.total-row{display:flex;justify-content:space-between;padding:7px 10px;font-size:12.5px;color:var(--muted2);border-bottom:1px solid var(--border);}
+.total-row.final{color:var(--gold);font-size:18px;font-weight:900;font-family:'Tajawal',sans-serif;padding-top:12px;border-bottom:none;}
+.savings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:7px;}
+.sav-box{background:var(--card2);border:1px solid #3DD68C14;border-radius:9px;padding:8px 11px;}
+.sav-box .lbl{color:var(--muted);font-size:9px;}
+.sav-box .val{color:var(--green);font-weight:700;font-size:13px;margin-top:2px;}
+
+/* WARRANTY GRID */
+.warranty-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:7px;margin-top:11px;}
+.w-box{background:linear-gradient(135deg,#0a1628,#0f1f3a);border:1px solid #4C9BFF18;border-radius:10px;padding:10px 12px;text-align:center;}
+.w-icon{font-size:18px;margin-bottom:4px;}
+.w-label{color:var(--muted2);font-size:9.5px;}
+.w-years{color:var(--blue);font-weight:900;font-size:17px;font-family:'Tajawal',sans-serif;}
+.w-unit{color:var(--muted);font-size:8.5px;}
+
+/* HISTORY */
+.hist-item{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;transition:border-color .2s;}
+.hist-item:hover{border-color:var(--border2);}
+
+/* MASTER */
+.master-table{width:100%;border-collapse:collapse;}
+.master-table th{background:#FF7A1A12;color:var(--gold);padding:7px 10px;text-align:right;font-size:10px;}
+.master-table td{padding:7px 10px;border-bottom:1px solid var(--border);font-size:11.5px;}
+.master-table tbody tr:hover td{background:var(--card2);}
+
+/* STATUS */
+.status-msg{text-align:center;padding:36px 20px;color:var(--muted);font-size:13px;}
+.status-msg .s-icon{font-size:34px;margin-bottom:8px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--dark3);border:1px solid var(--border2);border-radius:12px;padding:10px 20px;color:var(--text);font-size:12px;z-index:9999;transition:transform .26s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;box-shadow:var(--shadow);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+#loadingBar{position:fixed;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--orange),var(--gold));z-index:999;transform:scaleX(0);transform-origin:right;transition:transform .35s;}
+
+/* PDF TARGET */
+#pdfTarget{position:fixed;left:-9999px;top:0;width:794px;background:#fff;color:#111;direction:rtl;font-family:'Cairo',sans-serif;padding:26px 28px;}
+#pdfTarget .ph{background:linear-gradient(135deg,#080e20,#152040);padding:18px 22px;border-radius:11px;text-align:center;margin-bottom:14px;}
+#pdfTarget .ph h1{font-size:18px;color:#F5C842;margin-bottom:2px;}
+#pdfTarget .ph .sub{color:#7A8FAD;font-size:9px;letter-spacing:.5px;}
+#pdfTarget .ph .qt{color:#fff;font-size:13px;font-weight:700;margin-top:6px;}
+#pdfTarget .ph .qm{color:#7A8FAD;font-size:8.5px;margin-top:2px;}
+#pdfTarget .pi-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:13px;}
+#pdfTarget .pi-box{background:#f3f5fa;border-radius:7px;padding:7px 10px;}
+#pdfTarget .pi-box .l{font-size:8px;color:#999;}
+#pdfTarget .pi-box .v{font-size:11px;font-weight:700;color:#111;}
+/* PDF TABLE — بدون سعر */
+#pdfTarget table{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:9.5px;}
+#pdfTarget th{background:#FF8C00;color:#fff;padding:6px 8px;text-align:right;}
+#pdfTarget td{padding:6px 8px;border-bottom:1px solid #eee;}
+#pdfTarget tr:nth-child(even) td{background:#fafafa;}
+/* مزايا وضمان */
+#pdfTarget .feat-section{margin-bottom:13px;}
+#pdfTarget .feat-section h3{font-size:11px;color:#FF8C00;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #eee;}
+#pdfTarget .feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+#pdfTarget .feat-box{background:#f8f9fc;border-radius:7px;padding:8px 11px;border-right:3px solid #FF8C00;}
+#pdfTarget .feat-box .ft{font-size:8px;color:#888;margin-bottom:2px;}
+#pdfTarget .feat-box .fv{font-size:10px;font-weight:700;color:#111;}
+/* ضمان */
+#pdfTarget .warr-section{background:#080e20;border-radius:10px;padding:13px;margin-bottom:12px;}
+#pdfTarget .warr-section h3{color:#F5C842;font-size:11px;margin-bottom:9px;}
+#pdfTarget .warr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+#pdfTarget .warr-box{background:rgba(255,255,255,.07);border-radius:7px;padding:8px 6px;text-align:center;}
+#pdfTarget .warr-box .wi{font-size:16px;margin-bottom:3px;}
+#pdfTarget .warr-box .wl{font-size:8px;color:#aaa;}
+#pdfTarget .warr-box .wy{color:#4C9BFF;font-weight:900;font-size:15px;}
+#pdfTarget .warr-box .wu{font-size:7px;color:#888;}
+/* توفير */
+#pdfTarget .sav-section{background:#f0fff6;border:1px solid #3DD68C30;border-radius:9px;padding:11px;margin-bottom:12px;}
+#pdfTarget .sav-section h3{color:#1fa866;font-size:11px;margin-bottom:8px;}
+#pdfTarget .sav-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+#pdfTarget .sav-box{background:#fff;border-radius:6px;padding:7px;border:1px solid #3DD68C20;}
+#pdfTarget .sav-box .l{font-size:8px;color:#888;}
+#pdfTarget .sav-box .v{color:#1fa866;font-weight:700;font-size:11px;}
+#pdfTarget .footer{text-align:center;font-size:8px;color:#aaa;margin-top:12px;padding-top:10px;border-top:1px solid #eee;}
+#pdfTarget .validity{background:#fffbf0;border:1px solid #F5C84240;border-radius:8px;padding:8px 12px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+#pdfTarget .validity .vi{font-size:18px;}
+#pdfTarget .validity .vt{font-size:9px;color:#555;flex:1;}
+#pdfTarget .validity .vt strong{color:#FF8C00;font-size:10px;}
+
+@media(max-width:640px){
+  .form-grid{grid-template-columns:1fr;}
+  .items-grid{grid-template-columns:1fr 1fr;}
+  .pp-grid{grid-template-columns:1fr 1fr;}
+  .live-bar{top:54px;}
+  .action-row{gap:5px;}
+  .btn{padding:6px 10px;font-size:10.5px;}
+}
+@media(max-width:400px){.items-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN SCREEN ═══ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div><div class="login-sun">☀️</div></div>
+      <div class="login-name">العهد سولار</div>
+      <div class="login-tagline">AL-AHD SOLAR — نظام التسعير الذكي</div>
+    </div>
+    <div class="login-welcome">نورتنا، <span id="welcomeEng">يا هندسة</span> 👋</div>
+    <div class="login-sub">سجّل دخولك للمتابعة</div>
+    <div class="login-field">
+      <label>اسمك (هيظهر في عروض السعر)</label>
+      <input id="loginName" class="login-input rtl" placeholder="مثال: م. أحمد محمد"/>
+    </div>
+    <div class="login-field">
+      <label>رابط Google Script (مرة واحدة بس)</label>
+      <input id="loginUrl" class="login-input" placeholder="https://script.google.com/macros/s/.../exec"/>
+    </div>
+    <button class="login-btn" onclick="doLogin()">دخول النظام ←</button>
+    <div class="login-err" id="loginErr"></div>
+    <div class="login-footer">العهد سولار © 2025 — جميع الحقوق محفوظة</div>
+  </div>
+</div>
+
+<!-- ═══ APP SCREEN ═══ -->
+<div id="appScreen">
+<div id="loadingBar"></div>
+<div class="toast" id="toast"></div>
+<div id="pdfTarget"></div>
+
+<nav>
+  <div class="logo">
+    <div class="logo-sun">☀️</div>
+    <div>
+      <div class="logo-title">العهد سولار</div>
+      <div class="logo-sub">AL-AHD SOLAR</div>
+    </div>
+  </div>
+  <span id="connBadge" style="display:none" class="conn-badge">
+    <span class="conn-dot"></span> متصل
+  </span>
+  <div class="nav-mid">
+    <button class="tab-btn active" id="tab-quote" onclick="switchTab('quote',this)">💰 عرض السعر</button>
+    <button class="tab-btn" id="tab-master" onclick="switchTab('master',this)">📋 الأسعار</button>
+    <button class="tab-btn" id="tab-history" onclick="switchTab('history',this)">📁 السجل</button>
+  </div>
+  <div class="nav-actions">
+    <span id="navUser" style="color:var(--gold);font-size:11px;"></span>
+    <button class="icon-btn" onclick="loadData()"><span id="refreshIcon">🔄</span></button>
+    <button class="icon-btn" onclick="doLogout()" title="خروج">🚪</button>
+  </div>
+</nav>
+
+<!-- QUOTE PAGE -->
+<div id="page-quote" class="page active">
+
+  <div id="clientCard" class="card">
+    <div class="card-title"><span class="ct-icon">👤</span> بيانات العميل</div>
+    <div class="form-grid">
+      <div class="form-group"><label>اسم العميل *</label><input id="cName" class="form-input" placeholder="اكتب اسم العميل"/></div>
+      <div class="form-group"><label>العنوان / المشروع</label><input id="cAddr" class="form-input" placeholder="المدينة أو العنوان"/></div>
+      <div class="form-group"><label>رقم الهاتف</label><input id="cPhone" class="form-input" type="tel" placeholder="01xxxxxxxxx"/></div>
+      <div class="form-group"><label>مهندس المبيعات</label><input id="cEng" class="form-input" placeholder="اسمك هنا"/></div>
+    </div>
+  </div>
+
+  <!-- لوحة التكلفة والربح — سرية تماماً — مش بتظهر في PDF -->
+  <div id="profitPanel" class="profit-panel">
+    <div class="pp-title">🔒 لوحة التكلفة والربح <span class="lock-badge">سري • مش بيظهر في PDF خالص</span></div>
+    <div class="pp-grid">
+      <div class="pp-field">
+        <label>💸 تكلفتي الإجمالية (ج.م)</label>
+        <input id="costInput" class="pp-input" type="number" min="0" value="0" placeholder="0" oninput="updateProfit()"/>
+      </div>
+      <div class="pp-field">
+        <label>⚡ ربح مضاف على كل kW (ج.م)</label>
+        <input id="marginPerKw" class="pp-input" type="number" min="0" value="0" placeholder="مثال: 500" oninput="updateProfit()"/>
+      </div>
+      <div class="pp-field">
+        <label>📊 أو نسبة ربح % على التكلفة</label>
+        <input id="marginPct" class="pp-input" type="number" min="0" value="0" placeholder="مثال: 20" oninput="updateProfit()"/>
+      </div>
+    </div>
+    <div class="pp-calc-row" id="ppCalcRow"></div>
+  </div>
+
+  <div id="stepsWrap">
+    <div class="steps-nav" id="stepsBar"></div>
+    <div class="card">
+      <div class="card-title" id="stepTitle"></div>
+      <div class="items-grid" id="itemsGrid"></div>
+      <div class="nav-row">
+        <button class="btn" id="prevBtn" onclick="prevStep()">← السابق</button>
+        <button class="btn btn-primary" id="nextBtn">التالي →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="live-bar" id="liveBar">
+    <div class="live-item">
+      <div class="lbl">💰 سعر البيع للعميل</div>
+      <div class="val" id="liveTotal">0 ج.م</div>
+    </div>
+    <div class="live-sep"></div>
+    <div class="live-item" id="liveKwWrap" style="display:none">
+      <div class="lbl">⚡ القدرة</div>
+      <div class="val sm" id="liveKw"></div>
+    </div>
+    <div class="live-item" id="livePpwWrap" style="display:none">
+      <div class="lbl">📊 سعر/kW للعميل</div>
+      <div class="val sm" id="livePpw"></div>
+    </div>
+    <div class="live-item" id="liveProfitWrap" style="display:none">
+      <div class="lbl">📈 ربحي</div>
+      <div class="val pv" id="liveProfit"></div>
+    </div>
+    <div class="live-sep"></div>
+    <div class="live-iw">
+      <label>سعر kWh الشبكة</label>
+      <input id="gridPrice" type="number" value="2.5" step="0.5" min="0" class="live-mini" oninput="updateLive()"/>
+    </div>
+    <div class="live-iw">
+      <label>🎁 خصم (ج.م)</label>
+      <input id="discountInput" type="number" value="0" min="0" class="live-mini" oninput="updateLive()"/>
+    </div>
+  </div>
+
+  <div id="quoteStatus" class="status-msg" style="display:none">
+    <div class="s-icon" id="qsIcon">⏳</div>
+    <div id="qsText">جاري التحميل...</div>
+  </div>
+</div>
+
+<!-- MASTER PAGE -->
+<div id="page-master" class="page">
+  <div class="card" style="text-align:center;padding:26px 20px;margin-bottom:11px;">
+    <div style="font-size:36px;margin-bottom:10px">📊</div>
+    <div style="color:var(--gold);font-size:14.5px;font-weight:700;margin-bottom:4px">الأسعار بتيجي من Google Sheet</div>
+    <div style="color:var(--muted);font-size:11.5px;margin-bottom:16px">عدّل في الشيت ← اضغط تحديث ← بيتحدث أوتوماتيك</div>
+    <a id="openSheetLink" href="#" target="_blank" style="display:inline-block;background:linear-gradient(135deg,var(--orange),var(--gold));color:var(--dark);padding:8px 20px;border-radius:9px;font-weight:700;text-decoration:none;font-size:12px;">📊 افتح Google Sheet</a>
+  </div>
+  <div id="masterPreview"></div>
+</div>
+
+<!-- HISTORY PAGE -->
+<div id="page-history" class="page">
+  <div class="card">
+    <div class="card-title"><span class="ct-icon">📁</span> سجل عروض الأسعار</div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<!-- SUMMARY PAGE -->
+<div id="page-summary" class="page">
+  <div class="action-row">
+    <button class="btn" onclick="backToQuote()">← رجوع</button>
+    <button class="btn btn-pdf" onclick="generatePDF()">📄 PDF</button>
+    <button class="btn btn-wa" onclick="shareWhatsApp()">📲 واتساب</button>
+    <button class="btn btn-share" onclick="shareQuote()">🔗 مشاركة</button>
+    <button class="btn btn-success" onclick="saveToHistory()">💾 حفظ</button>
+    <button class="btn" onclick="copyQuoteText()">📋 نسخ</button>
+  </div>
+  <div id="summaryContent"></div>
+</div>
+
+</div><!-- end appScreen -->
+
+<script>
+const COMPANY    = "العهد سولار";
+const COMPANY_EN = "Al-Ahd Solar";
+const SCRIPT_KEY = 'ahd_solar_url';
+const USER_KEY   = 'ahd_solar_user';
+const HISTORY_KEY= 'ahd_solar_history';
+
+let catalog={}, catOrder=[], selections={}, currentStep=0, lastQ=null;
+
+/* ══ LOGIN ══ */
+window.onload=function(){
+  const url=localStorage.getItem(SCRIPT_KEY);
+  const user=localStorage.getItem(USER_KEY);
+  if(url&&user){ startApp(user,url); }
+  // اسم ترحيب يتغير مع الكتابة
+  document.getElementById('loginName').addEventListener('input',function(){
+    const v=this.value.trim();
+    document.getElementById('welcomeEng').textContent=v?'يا '+v:'يا هندسة';
+  });
+};
+
+function doLogin(){
+  const name=document.getElementById('loginName').value.trim();
+  const url=document.getElementById('loginUrl').value.trim();
+  const err=document.getElementById('loginErr');
+  if(!name){ err.textContent='اكتب اسمك الأول'; return; }
+  if(!url||!url.startsWith('https://')){ err.textContent='الصق رابط الـ Script الصحيح'; return; }
+  err.textContent='';
+  localStorage.setItem(SCRIPT_KEY,url);
+  localStorage.setItem(USER_KEY,name);
+  startApp(name,url);
+}
+
+function startApp(user,url){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appScreen').style.display='block';
+  document.getElementById('navUser').textContent='م. '+user;
+  document.getElementById('cEng').value=user;
+  document.getElementById('openSheetLink').href=url.replace('/exec','');
+  loadData();
+}
+
+function doLogout(){
+  if(!confirm('تسجيل خروج؟')) return;
+  localStorage.removeItem(SCRIPT_KEY);
+  localStorage.removeItem(USER_KEY);
+  location.reload();
+}
+
+/* ══ DATA ══ */
+async function loadData(){
+  const url=localStorage.getItem(SCRIPT_KEY); if(!url) return;
+  setLoading(true);
+  try{
+    const res=await fetch(url+'?action=read&_='+Date.now());
+    const json=await res.json();
+    if(!json.ok) throw new Error(json.error||'خطأ');
+    processCatalog(json.catalog); onLoaded();
+  }catch(e){
+    setLoading(false);
+    showQStatus('❌','تعذّر الاتصال: '+e.message+'<br><button class="btn btn-primary" onclick="loadData()" style="margin-top:8px">إعادة المحاولة</button>');
+  }
+}
+
+function processCatalog(raw){
+  catalog={}; catOrder=Object.keys(raw);
+  catOrder.forEach(k=>{
+    const c=raw[k];
+    catalog[k]={
+      label:c.label||k, icon:c.icon||'📦', unit:c.unit||'وحدة',
+      items:(c.items||[]).filter(it=>it.name&&it.price>0)
+    };
+  });
+}
+
+function onLoaded(){
+  setLoading(false);
+  hide('quoteStatus');
+  document.getElementById('connBadge').style.display='inline-flex';
+  buildStepsBar(); renderStep(0); renderMasterPreview();
+  updateLive(); updateProfit();
+  toast('✅ تم تحميل البيانات');
+}
+
+function setLoading(on){
+  document.getElementById('loadingBar').style.transform=on?'scaleX(1)':'scaleX(0)';
+  const ic=document.getElementById('refreshIcon'); if(ic) ic.className=on?'spin':'';
+}
+function showQStatus(icon,msg){
+  const el=document.getElementById('quoteStatus'); if(!el) return;
+  el.style.display='block';
+  document.getElementById('qsIcon').textContent=icon;
+  document.getElementById('qsText').innerHTML=msg;
+}
+function show(id,type){ const el=document.getElementById(id); if(el) el.style.display=type||'block'; }
+function hide(id){ const el=document.getElementById(id); if(el) el.style.display='none'; }
+
+/* ══ STEPS ══ */
+function buildStepsBar(){
+  const bar=document.getElementById('stepsBar'); bar.innerHTML='';
+  catOrder.forEach((k,i)=>{
+    const c=catalog[k]; const sel=(selections[k]||[]).length;
+    const btn=document.createElement('button');
+    btn.className='step-pill'+(i===currentStep?' active':sel>0?' done':'');
+    btn.innerHTML=c.icon+' '+c.label+(sel>0?`<span class="step-badge">${sel}</span>`:'');
+    btn.onclick=()=>renderStep(i); bar.appendChild(btn);
+  });
+}
+
+function renderStep(idx){
+  currentStep=idx;
+  const k=catOrder[idx]; const cat=catalog[k]; const items=cat.items||[];
+  document.getElementById('stepTitle').innerHTML=`<span class="ct-icon">${cat.icon}</span> ${cat.label}`;
+  buildStepsBar();
+  const grid=document.getElementById('itemsGrid'); grid.innerHTML='';
+  if(!items.length){
+    grid.innerHTML='<div class="status-msg"><div class="s-icon">📭</div><div>لا توجد منتجات</div></div>';
+  } else {
+    items.forEach(item=>{
+      const selList=selections[k]||[];
+      const selItem=selList.find(s=>s.id===item.id);
+      const isSel=!!selItem; const qty=selItem?.qty||1;
+      const spec=item.spec||(item.watts?item.watts+'W':'')|| (item.kw?item.kw+' kW':'')|| (item.kwh?item.kwh+' kWh':'')||'';
+      // سعر البيع = سعر الشيت + هامش kW
+      const kw=parseFloat(item.kw||item.watts/1000||0);
+      const mPerKw=parseFloat(document.getElementById('marginPerKw').value)||0;
+      const mPct=parseFloat(document.getElementById('marginPct').value)||0;
+      const cost=parseFloat(document.getElementById('costInput').value)||0;
+      // سعر الوحدة للبيع
+      const sellUnit=item.price;
+      const card=document.createElement('div');
+      card.className='item-card'+(isSel?' selected':'');
+      card.innerHTML=`
+        <span class="item-check">✓</span>
+        <div class="item-emoji">${cat.icon}</div>
+        <div class="item-name">${item.name}</div>
+        ${spec?`<div class="item-spec">${spec}</div>`:''}
+        <div class="item-sell-price">${fmt(sellUnit)} ج.م</div>
+        <div class="item-unit">لكل ${item.unit||cat.unit}</div>
+        ${isSel?`<div class="qty-row" onclick="event.stopPropagation()">
+          <button class="qty-btn" onclick="changeQty('${k}','${item.id}',-1,event)">−</button>
+          <input class="qty-input" type="number" min="1" value="${qty}"
+            onchange="setQty('${k}','${item.id}',this.value)" onclick="event.stopPropagation()"/>
+          <button class="qty-btn" onclick="changeQty('${k}','${item.id}',1,event)">+</button>
+          <span class="qty-total">${fmt(sellUnit*qty)} ج.م</span>
+        </div>`:''}`;
+      card.onclick=()=>toggleItem(k,item);
+      grid.appendChild(card);
+    });
+  }
+  document.getElementById('prevBtn').disabled=(idx===0);
+  const nb=document.getElementById('nextBtn');
+  if(idx===catOrder.length-1){
+    nb.innerHTML='📄 عرض السعر النهائي'; nb.className='btn btn-success'; nb.onclick=showSummary;
+  } else {
+    nb.innerHTML='التالي →'; nb.className='btn btn-primary'; nb.onclick=nextStep;
+  }
+}
+
+function prevStep(){ if(currentStep>0) renderStep(currentStep-1); }
+function nextStep(){ if(currentStep<catOrder.length-1) renderStep(currentStep+1); }
+
+function toggleItem(catKey,item){
+  if(!selections[catKey]) selections[catKey]=[];
+  const idx=selections[catKey].findIndex(s=>s.id===item.id);
+  if(idx>=0) selections[catKey].splice(idx,1);
+  else selections[catKey].push({...item,qty:1});
+  renderStep(currentStep); updateLive(); updateProfit();
+}
+function setQty(catKey,itemId,val){
+  const item=selections[catKey]?.find(s=>s.id===itemId);
+  if(item) item.qty=Math.max(1,parseInt(val)||1);
+  updateLive(); updateProfit(); buildStepsBar();
+}
+function changeQty(catKey,itemId,delta,e){
+  e.stopPropagation();
+  const item=selections[catKey]?.find(s=>s.id===itemId);
+  if(item){ item.qty=Math.max(1,(item.qty||1)+delta); renderStep(currentStep); updateLive(); updateProfit(); buildStepsBar(); }
+}
+
+/* ══ CALC ══ */
+function calcTotals(){
+  // الإجمالي من أسعار الشيت (أسعار البيع الأساسية)
+  let sub=0;
+  Object.values(selections).forEach(arr=>arr.forEach(s=>{sub+=s.price*(s.qty||1);}));
+
+  // kW من الألواح الشمسية فقط — مش الإنفرتر ولا غيره
+  let totalW=0;
+  const PANEL_HINTS=['panel','solar','لوح','الالواح','الألواح','modules','pv'];
+  Object.entries(selections).forEach(([k,arr])=>{
+    const cat=catalog[k]||{};
+    const label=(cat.label||'').toLowerCase();
+    const key=k.toLowerCase();
+    const isPanel=PANEL_HINTS.some(h=>key.includes(h)||label.includes(h));
+    if(isPanel){ arr.forEach(s=>{totalW+=(parseFloat(s.watts)||parseFloat(s.kw||0)*1000)*(s.qty||1);}); }
+  });
+  // fallback: لو مفيش قسم مسمى panels خالص استخدم الـ watts بس (مش kw)
+  if(totalW===0){
+    Object.values(selections).forEach(arr=>arr.forEach(s=>{
+      const w=parseFloat(s.watts)||0;
+      if(w>0) totalW+=w*(s.qty||1);
+    }));
+  }
+  const kw=totalW/1000;
+
+  // هامش الربح على kW
+  const mPerKw=parseFloat(document.getElementById('marginPerKw').value)||0;
+  const mPct=parseFloat(document.getElementById('marginPct').value)||0;
+  const cost=parseFloat(document.getElementById('costInput').value)||0;
+
+  let finalBase=sub;
+  if(mPerKw>0&&kw>0) finalBase=sub+(mPerKw*kw);       // أضف ربح على كل kW
+  else if(mPct>0&&cost>0) finalBase=cost*(1+mPct/100); // أو نسبة على التكلفة
+
+  const disc=parseFloat(document.getElementById('discountInput').value)||0;
+  const fin=Math.max(0,finalBase-disc);
+  const gp=parseFloat(document.getElementById('gridPrice').value)||0;
+  const mp=kw*120; const ms=mp*gp;
+  const pb=ms>0?fin/(ms*12):null;
+
+  return {sub,finalBase,disc,fin,kw,mp,ms,pb,gp,cost};
+}
+
+function updateLive(){
+  const {fin,kw}=calcTotals();
+  document.getElementById('liveTotal').textContent=fmt(Math.round(fin))+' ج.م';
+  if(kw>0){
+    show('liveKwWrap');
+    document.getElementById('liveKw').textContent=kw.toFixed(2)+' kW';
+    show('livePpwWrap');
+    document.getElementById('livePpw').textContent=fmt(Math.round(fin/kw))+' ج.م/kW';
+  } else { hide('liveKwWrap'); hide('livePpwWrap'); }
+  updateProfit();
+}
+
+/* ══ PROFIT PANEL ══ */
+function updateProfit(){
+  const {fin,kw,cost,finalBase}=calcTotals();
+  const profit=fin-cost;
+  const profitPct=cost>0?(profit/cost*100).toFixed(1):0;
+  const pc=profit>=0?'profit-c':'loss-c';
+
+  const row=document.getElementById('ppCalcRow'); if(!row) return;
+  row.innerHTML=`
+    <div class="pp-stat"><div class="lbl">💰 سعر البيع للعميل</div><div class="val">${fmt(Math.round(fin))} ج.م</div></div>
+    <div class="pp-stat"><div class="lbl">💸 تكلفتي</div><div class="val">${fmt(Math.round(cost))} ج.م</div></div>
+    <div class="pp-stat"><div class="lbl">📈 ربحي الصافي</div><div class="val ${pc}">${fmt(Math.round(profit))} ج.م</div></div>
+    <div class="pp-stat"><div class="lbl">📊 نسبة الربح</div><div class="val ${pc}">${profitPct}%</div></div>
+    ${kw>0?`<div class="pp-stat"><div class="lbl">⚡ ربح/kW</div><div class="val ${pc}">${fmt(Math.round(profit/kw))} ج.م</div></div>`:''}
+  `;
+  if(cost>0){
+    show('liveProfitWrap');
+    const el=document.getElementById('liveProfit');
+    el.textContent=fmt(Math.round(profit))+' ج.م';
+    el.style.color=profit>=0?'var(--orange)':'var(--red)';
+  } else { hide('liveProfitWrap'); }
+}
+
+/* ══ WARRANTY DATA ══ */
+const WARRANTIES=[
+  {icon:'🌞',label:'الألواح الشمسية',years:30},
+  {icon:'🔩',label:'الشاسيه (الهيكل)',years:10},
+  {icon:'⚡',label:'الإنفرتر',years:2},
+  {icon:'🔌',label:'الكابلات والتوصيلات',years:5},
+];
+
+function warrantyHTML(){
+  return `<div class="warranty-grid">
+    ${WARRANTIES.map(w=>`<div class="w-box">
+      <div class="w-icon">${w.icon}</div>
+      <div class="w-label">${w.label}</div>
+      <div class="w-years">${w.years}</div>
+      <div class="w-unit">سنة ضمان</div>
+    </div>`).join('')}
+  </div>`;
+}
+
+/* ══ SUMMARY ══ */
+function showSummary(){
+  const t=calcTotals();
+  const today=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+  const validUntil=new Date(Date.now()+24*60*60*1000).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+  const quoteNo='SOL-'+Date.now().toString().slice(-6);
+  const lineItems=[];
+  catOrder.forEach(k=>(selections[k]||[]).forEach(s=>lineItems.push({...s,catLabel:catalog[k].label,total:s.price*(s.qty||1)})));
+  lastQ={quoteNo,today,validUntil,
+    cn:document.getElementById('cName').value||'—',
+    ca:document.getElementById('cAddr').value||'—',
+    cp:document.getElementById('cPhone').value||'—',
+    ce:document.getElementById('cEng').value||'—',
+    lineItems,...t};
+  document.getElementById('summaryContent').innerHTML=buildSummaryHTML(lastQ);
+  showPage('summary');
+}
+
+function buildSummaryHTML(d){
+  const rows=d.lineItems.map(li=>`<tr>
+    <td style="color:var(--muted);font-size:9.5px">${li.catLabel}</td>
+    <td style="font-weight:600">${li.name}</td>
+    <td style="text-align:center">${li.qty||1}</td>
+    <td style="color:var(--green);font-weight:700">${fmt(li.total)} ج.م</td>
+  </tr>`).join('');
+  return `
+  <div class="summary-hero">
+    <div class="sh-badge">عرض سعر رسمي</div>
+    <div class="sh-company">العهد سولار ☀️</div>
+    <div class="sh-sub">AL-AHD SOLAR — SOLAR ENERGY SYSTEMS</div>
+    <div class="sh-title">عرض سعر منظومة طاقة شمسية</div>
+    <div class="sh-meta">رقم العرض: ${d.quoteNo} &nbsp;|&nbsp; ${d.today}</div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="ct-icon">👤</span> بيانات العميل</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+      ${[['اسم العميل',d.cn],['العنوان',d.ca],['الهاتف',d.cp],['مهندس المبيعات',d.ce]].map(([l,v])=>`
+      <div style="background:var(--card2);border-radius:8px;padding:8px 11px;border:1px solid var(--border)">
+        <div style="color:var(--muted);font-size:9.5px">${l}</div>
+        <div style="color:var(--text);font-weight:600;font-size:12.5px;margin-top:2px">${v}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="ct-icon">📋</span> تفاصيل المنظومة</div>
+    <div style="overflow-x:auto">
+      <table class="summary-table">
+        <thead><tr><th>القسم</th><th>الصنف</th><th style="text-align:center">الكمية</th><th>الإجمالي</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="total-row"><span>💰 إجمالي قبل التعديل</span><span>${fmt(d.sub)} ج.م</span></div>
+    ${d.fin!==d.sub?`<div class="total-row"><span>⚡ بعد إضافة هامش الـ kW</span><span style="color:var(--gold)">${fmt(Math.round(d.finalBase))} ج.م</span></div>`:''}
+    ${d.disc>0?`<div class="total-row"><span>🎁 خصم</span><span style="color:var(--red)">− ${fmt(d.disc)} ج.م</span></div>`:''}
+    ${d.kw>0?`<div class="total-row"><span>📊 سعر الكيلو واط (${d.kw.toFixed(2)} kW)</span><span style="color:var(--green)">${fmt(Math.round(d.fin/d.kw))} ج.م/kW</span></div>`:''}
+    <div class="total-row final"><span>✅ الإجمالي النهائي للعميل</span><span>${fmt(Math.round(d.fin))} ج.م</span></div>
+  </div>
+  ${d.kw>0?`
+  <div class="card" style="border-color:#3DD68C14">
+    <div class="card-title" style="color:var(--green)"><span class="ct-icon">📈</span> تحليل العائد والتوفير</div>
+    <div class="savings-grid">
+      ${[['⚡ قدرة المنظومة',d.kw.toFixed(2)+' kW'],
+         ['🌤️ إنتاج شهري',fmt(Math.round(d.mp))+' kWh'],
+         ['💵 توفير شهري',fmt(Math.round(d.ms))+' ج.م'],
+         ['⏱️ استرداد الاستثمار',d.pb?d.pb.toFixed(1)+' سنة':'—'],
+         ['🌿 خفض CO₂ سنوياً','− '+(d.kw*1440*0.0005).toFixed(2)+' طن'],
+         ['💡 توفير سنوي',fmt(Math.round(d.ms*12))+' ج.م']
+        ].map(([l,v])=>`<div class="sav-box"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join('')}
+    </div>
+  </div>`:''}
+  <div class="card" style="border-color:#4C9BFF14">
+    <div class="card-title" style="color:var(--blue)"><span class="ct-icon">🛡️</span> الضمانات المقدمة</div>
+    ${warrantyHTML()}
+  </div>
+  <div style="background:linear-gradient(135deg,#100a00,#1a1000);border:1px solid #F5C84220;border-radius:12px;padding:13px 15px;margin-bottom:11px;display:flex;align-items:center;gap:10px">
+    <div style="font-size:22px">⏰</div>
+    <div>
+      <div style="color:var(--gold);font-weight:700;font-size:12.5px">مدة صلاحية العرض: 24 ساعة فقط</div>
+      <div style="color:var(--muted2);font-size:11px;margin-top:2px">العرض ساري حتى: ${d.validUntil}</div>
+    </div>
+  </div>`;
+}
+
+/* ══ PDF (بدون أي سعر — بس مزايا وضمانات) ══ */
+async function generatePDF(){
+  if(!lastQ){ toast('⚠️ لا يوجد عرض سعر'); return; }
+  toast('⏳ جاري إنشاء PDF...');
+  const d=lastQ;
+
+  // مزايا المنظومة
+  const feats=[
+    ['🌞 تقنية الألواح','أحادية البلورة (Mono-PERC)'],
+    ['📡 نوع الإنفرتر','هايبرد / أون جريد حسب التصميم'],
+    ['🔋 كفاءة الطاقة','أعلى من 21% كفاءة تحويل'],
+    ['🌡️ مقاومة الحرارة','تعمل حتى 85°C'],
+    ['💧 مقاومة الماء','درجة حماية IP65'],
+    ['📐 التركيب','شاسيه ألمونيوم مجلفن مقاوم للصدأ'],
+    ['🔌 الكابلات','كابلات شمسية مقاومة للأشعة UV'],
+    ['📊 المراقبة','نظام مراقبة ذكي أون لاين'],
+  ];
+
+  const rows=d.lineItems.map((li,i)=>`<tr>
+    <td style="color:#888;font-size:9px">${li.catLabel}</td>
+    <td style="font-weight:600">${li.name}</td>
+    <td style="text-align:center">${li.qty||1}</td>
+  </tr>`).join('');
+
+  document.getElementById('pdfTarget').innerHTML=`
+    <div class="ph">
+      <div style="font-size:24px;margin-bottom:4px">☀️</div>
+      <h1>${COMPANY}</h1>
+      <div class="sub">${COMPANY_EN} — SOLAR ENERGY SYSTEMS</div>
+      <div class="qt">عرض سعر — منظومة طاقة شمسية</div>
+      <div class="qm">رقم العرض: ${d.quoteNo} | التاريخ: ${d.today}</div>
+    </div>
+
+    <div class="pi-grid">
+      ${[['اسم العميل',d.cn],['العنوان / المشروع',d.ca],['رقم الهاتف',d.cp],['مهندس المبيعات',d.ce]].map(([l,v])=>`
+      <div class="pi-box"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}
+    </div>
+
+    <table>
+      <thead><tr><th>القسم</th><th>الصنف / المكون</th><th style="text-align:center">الكمية</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+
+    <div class="feat-section">
+      <h3>✨ مزايا وخصائص المنظومة</h3>
+      <div class="feat-grid">
+        ${feats.map(([t,v])=>`<div class="feat-box"><div class="ft">${t}</div><div class="fv">${v}</div></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="warr-section">
+      <h3>🛡️ الضمانات المقدمة</h3>
+      <div class="warr-grid">
+        ${WARRANTIES.map(w=>`<div class="warr-box">
+          <div class="wi">${w.icon}</div>
+          <div class="wl">${w.label}</div>
+          <div class="wy">${w.years}</div>
+          <div class="wu">سنة ضمان</div>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    ${d.kw>0?`
+    <div class="sav-section">
+      <h3>📈 تحليل العائد والتوفير</h3>
+      <div class="sav-grid">
+        ${[['قدرة المنظومة',d.kw.toFixed(2)+' kW'],
+           ['إنتاج شهري',fmt(Math.round(d.mp))+' kWh'],
+           ['توفير شهري تقريبي',fmt(Math.round(d.ms))+' ج.م'],
+           ['فترة استرداد الاستثمار',d.pb?d.pb.toFixed(1)+' سنة':'—'],
+           ['خفض الكربون سنوياً','− '+(d.kw*1440*0.0005).toFixed(2)+' طن CO₂'],
+           ['توفير سنوي تقريبي',fmt(Math.round(d.ms*12))+' ج.م']
+          ].map(([l,v])=>`<div class="sav-box"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}
+      </div>
+    </div>`:''}
+
+    <div class="validity">
+      <div class="vi">⏰</div>
+      <div class="vt">
+        <strong>مدة صلاحية العرض: 24 ساعة فقط</strong><br/>
+        صالح حتى: ${d.validUntil} — بعد انتهاء المدة يرجى طلب عرض سعر محدث
+      </div>
+    </div>
+
+    <div class="footer">
+      ${COMPANY} — ${COMPANY_EN} | عرض رقم ${d.quoteNo} | ${d.today}<br/>
+      جميع الأسعار والأرقام تقريبية وخاضعة للمراجعة النهائية عند التعاقد
+    </div>`;
+
+  await new Promise(r=>setTimeout(r,500));
+  try{
+    const canvas=await html2canvas(document.getElementById('pdfTarget'),{scale:2,useCORS:true,backgroundColor:'#fff'});
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const W=pdf.internal.pageSize.getWidth(); const H=pdf.internal.pageSize.getHeight();
+    const ratio=W/canvas.width; const pageH=H/ratio;
+    let y=0,first=true;
+    while(y<canvas.height){
+      if(!first) pdf.addPage();
+      const sl=document.createElement('canvas');
+      sl.width=canvas.width; sl.height=Math.min(pageH,canvas.height-y);
+      sl.getContext('2d').drawImage(canvas,0,-y);
+      pdf.addImage(sl.toDataURL('image/jpeg',0.95),'JPEG',0,0,W,sl.height*ratio);
+      y+=pageH; first=false;
+    }
+    pdf.save(`عرض-${d.cn}-${d.quoteNo}.pdf`);
+    toast('✅ تم تحميل PDF!');
+  }catch(e){ toast('❌ '+e.message); }
+  document.getElementById('pdfTarget').innerHTML='';
+}
+
+/* ══ SHARE ══ */
+function shareWhatsApp(){
+  if(!lastQ){ toast('⚠️ لا يوجد عرض'); return; }
+  const d=lastQ;
+  const items=d.lineItems.map(li=>`• ${li.name} × ${li.qty||1}`).join('\n');
+  const msg=`☀️ *${COMPANY}*\nعرض رقم: ${d.quoteNo} | ${d.today}\n\n👤 ${d.cn}\n📍 ${d.ca}\n📞 ${d.cp}\n\n📋 *مكونات المنظومة:*\n${items}\n\n${d.kw>0?`⚡ القدرة: ${d.kw.toFixed(2)} kW\n`:''}\n🛡️ *الضمانات:* ألواح 30 سنة | شاسيه 10 | إنفرتر 2 | كابلات 5\n⏰ العرض ساري 24 ساعة فقط\n\n${COMPANY} 🌞`;
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+}
+
+async function shareQuote(){
+  if(!lastQ){ toast('⚠️'); return; }
+  const d=lastQ;
+  const text=`${COMPANY} — عرض ${d.quoteNo}\nالعميل: ${d.cn} | ${d.ca}\n${d.kw>0?'القدرة: '+d.kw.toFixed(2)+' kW':''}\nساري حتى: ${d.validUntil}`;
+  if(navigator.share){ try{ await navigator.share({title:`عرض سعر - ${COMPANY}`,text}); }catch(e){} }
+  else { await navigator.clipboard.writeText(text); toast('✅ تم النسخ'); }
+}
+
+async function copyQuoteText(){
+  if(!lastQ){ toast('⚠️'); return; }
+  const d=lastQ;
+  const lines=d.lineItems.map(li=>`  • ${li.name} × ${li.qty||1}`).join('\n');
+  const text=`${COMPANY} — عرض ${d.quoteNo}\n${d.today}\nالعميل: ${d.cn} | ${d.ca}\n\nالمكونات:\n${lines}\n${d.kw>0?'\nالقدرة: '+d.kw.toFixed(2)+' kW':''}\nساري حتى: ${d.validUntil}`;
+  await navigator.clipboard.writeText(text);
+  toast('✅ تم نسخ العرض');
+}
+
+/* ══ HISTORY ══ */
+function saveToHistory(){
+  if(!lastQ){ toast('⚠️ لا يوجد عرض'); return; }
+  const hist=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');
+  if(hist.find(h=>h.quoteNo===lastQ.quoteNo)){ toast('⚠️ هذا العرض محفوظ مسبقاً'); return; }
+  hist.unshift({...lastQ,savedAt:new Date().toLocaleString('ar-EG')});
+  if(hist.length>60) hist.pop();
+  localStorage.setItem(HISTORY_KEY,JSON.stringify(hist));
+  toast('✅ تم الحفظ');
+}
+
+function renderHistory(){
+  const hist=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');
+  const wrap=document.getElementById('historyList');
+  if(!hist.length){ wrap.innerHTML='<div class="status-msg"><div class="s-icon">📭</div><div>لا يوجد عروض محفوظة</div></div>'; return; }
+  wrap.innerHTML=hist.map((d,i)=>`
+    <div class="hist-item">
+      <div style="flex:1;min-width:130px">
+        <div style="color:var(--gold);font-weight:700;font-size:13px">${d.cn}</div>
+        <div style="color:var(--muted);font-size:10.5px;margin-top:1px">${d.quoteNo} | ${d.today}</div>
+        <div style="color:var(--muted);font-size:9.5px;margin-top:1px">💾 ${d.savedAt}</div>
+      </div>
+      <div style="text-align:center;min-width:80px">
+        ${d.kw>0?`<div style="color:var(--green);font-size:10px">${d.kw.toFixed(2)} kW</div>`:''}
+        <div style="color:var(--muted2);font-size:10px;margin-top:2px">${d.lineItems?.length||0} بنود</div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn btn-primary" style="font-size:10px;padding:5px 10px" onclick="reloadQ(${i})">📋 فتح</button>
+        <button class="btn btn-pdf" style="font-size:10px;padding:5px 10px" onclick="reloadPDF(${i})">📄</button>
+        <button class="btn btn-wa" style="font-size:10px;padding:5px 10px" onclick="reloadWA(${i})">📲</button>
+        <button class="btn btn-danger" style="font-size:10px;padding:5px 10px" onclick="delH(${i})">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function reloadQ(i){ const h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]'); lastQ=h[i]; document.getElementById('summaryContent').innerHTML=buildSummaryHTML(lastQ); showPage('summary'); }
+async function reloadPDF(i){ const h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]'); lastQ=h[i]; await generatePDF(); }
+function reloadWA(i){ const h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]'); lastQ=h[i]; shareWhatsApp(); }
+function delH(i){
+  if(!confirm('حذف؟')) return;
+  const h=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]'); h.splice(i,1);
+  localStorage.setItem(HISTORY_KEY,JSON.stringify(h)); renderHistory(); toast('🗑️ تم الحذف');
+}
+
+/* ══ MASTER ══ */
+function renderMasterPreview(){
+  const wrap=document.getElementById('masterPreview'); wrap.innerHTML='';
+  catOrder.forEach(k=>{
+    const c=catalog[k]; if(!c.items.length) return;
+    const div=document.createElement('div'); div.className='card';
+    div.innerHTML=`<div class="card-title"><span class="ct-icon">${c.icon}</span> ${c.label} (${c.items.length} منتج)</div>
+      <div style="overflow-x:auto"><table class="master-table">
+        <thead><tr><th>المنتج</th><th style="text-align:center">المواصفة</th><th style="text-align:center">السعر الأساسي</th></tr></thead>
+        <tbody>${c.items.map(it=>`<tr>
+          <td style="font-weight:600">${it.name}</td>
+          <td style="color:var(--muted);text-align:center">${it.spec||(it.watts?it.watts+'W':'')|(it.kw?it.kw+' kW':'')||'—'}</td>
+          <td style="color:var(--green);font-weight:700;text-align:center">${fmt(it.price)} ج.م</td>
+        </tr>`).join('')}</tbody>
+      </table></div>`;
+    wrap.appendChild(div);
+  });
+}
+
+/* ══ TABS ══ */
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>{ p.style.display='none'; p.classList.remove('active'); });
+  const pg=document.getElementById('page-'+name);
+  if(pg){ pg.style.display='block'; pg.classList.add('active'); }
+}
+function switchTab(tab,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  showPage(tab);
+  if(tab==='history') renderHistory();
+}
+function backToQuote(){ showPage('quote'); document.getElementById('tab-quote').click(); }
+
+function fmt(n){ return (n||0).toLocaleString('ar-EG'); }
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
